@@ -9,6 +9,9 @@ namespace 海市.核心
 
         /// <summary>行动阶段推进若干秒。秒数是输入的一部分，不是从系统时钟读来的。</summary>
         推进时间,
+
+        /// <summary>打出一张手牌。只记下标，卡是什么由卡组 + 种子决定。</summary>
+        出牌,
     }
 
     /// <summary>
@@ -27,17 +30,26 @@ namespace 海市.核心
         /// <summary>仅「推进时间」使用。秒数必须进日志，否则重放时无从得知推进了多久。</summary>
         public int 秒数 { get; }
 
-        public 战斗命令(命令类型 类型, 玩家位 玩家, int 玩家看到的版本 = 0, int 秒数 = 0)
+        /// <summary>仅「出牌」使用。记的是手牌下标，不是卡名——同名卡可能有三张。</summary>
+        public int 手牌下标 { get; }
+
+        public 战斗命令(命令类型 类型, 玩家位 玩家, int 玩家看到的版本 = 0, int 秒数 = 0, int 手牌下标 = -1)
         {
             this.类型 = 类型;
             this.玩家 = 玩家;
             this.玩家看到的版本 = 玩家看到的版本;
             this.秒数 = 秒数;
+            this.手牌下标 = 手牌下标;
         }
 
         public override string ToString()
-            => 类型 == 命令类型.推进时间
-                ? $"{类型} {玩家} {秒数}秒"
-                : $"{类型} {玩家} 版本{玩家看到的版本}";
+        {
+            switch (类型)
+            {
+                case 命令类型.推进时间: return $"{类型} {玩家} {秒数}秒";
+                case 命令类型.出牌: return $"{类型} {玩家} 手牌{手牌下标}";
+                default: return $"{类型} {玩家} 版本{玩家看到的版本}";
+            }
+        }
     }
 }

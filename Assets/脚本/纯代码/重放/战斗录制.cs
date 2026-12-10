@@ -13,6 +13,7 @@ namespace 海市.核心
     {
         private readonly 回合状态机 机 = new 回合状态机();
         private readonly List<战斗命令> 命令 = new List<战斗命令>();
+        private readonly IReadOnlyList<卡牌蓝本> 卡组;
 
         public ulong 种子 { get; }
 
@@ -22,12 +23,26 @@ namespace 海市.核心
         public int 当前版本 => 机.当前版本;
         public IReadOnlyList<string> 事件 => 机.事件;
 
-        public 战斗录制(ulong 种子)
+        public 手牌 甲手牌 => 机.甲手牌;
+        public 手牌 乙手牌 => 机.乙手牌;
+        public 战斗数值 甲数值 => 机.甲数值;
+        public 战斗数值 乙数值 => 机.乙数值;
+
+        public 战斗录制(ulong 种子, IReadOnlyList<卡牌蓝本> 卡组 = null)
         {
             this.种子 = 种子;
+            this.卡组 = 卡组;
         }
 
-        public void 开局() => 机.开局(种子);
+        public void 开局() => 机.开局(种子, 卡组);
+
+        /// <summary>出牌。下标一定进日志：手牌里可能有三张同名卡，只有下标能说清是哪一张。</summary>
+        public 出牌结果 出牌(玩家位 玩家, int 手牌下标)
+        {
+            出牌结果 结果 = 机.出牌(玩家, 手牌下标);
+            命令.Add(new 战斗命令(命令类型.出牌, 玩家, 手牌下标: 手牌下标));
+            return 结果;
+        }
 
         public 确认结果 提交确认(玩家位 玩家)
         {
@@ -63,6 +78,6 @@ namespace 海市.核心
         }
 
         /// <summary>封存当前这场输入。之后继续打不影响已取出的那份。</summary>
-        public 战斗输入 取输入() => new 战斗输入(种子, 命令);
+        public 战斗输入 取输入() => new 战斗输入(种子, 命令, 卡组);
     }
 }
