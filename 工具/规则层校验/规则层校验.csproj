@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    规则层的离线校验器：不打开 Unity 也能跑全部断言。
+    它只编译 Assets/脚本/纯代码（那一层不许 using UnityEngine），所以能脱离引擎独立跑。
+
+    用法（在仓库根目录执行）：
+        dotnet build 工具\规则层校验
+        .\工具\规则层校验\bin\Debug\net8.0\规则层校验.exe
+
+    全过返回 0，有任何失败返回非 0，方便以后接进提交前检查。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>规则层校验</AssemblyName>
+    <RootNamespace>规则层校验</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Assets\脚本\纯代码\**\*.cs" />
+    <Compile Include="程序.cs" />
+  </ItemGroup>
+</Project>
