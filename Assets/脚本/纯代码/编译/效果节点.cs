@@ -29,15 +29,31 @@ namespace 海市.核心
         /// <summary>仅"生成临时卡"时有效，指向被生成的那张卡；其余情况为 null。</summary>
         public 卡牌蓝本 临时卡 { get; }
 
-        public 效果节点(效果类型 类型, int 点数, 卡牌蓝本 临时卡 = null)
+        /// <summary>
+        /// 仅"生成临时卡"时有效的另一条通路：按名字引用卡池里的卡，编译时才换成真蓝本。
+        /// 有了它，规则图才可能出现"甲生成乙、乙又生成甲"这种环——不内嵌就没法表达，也就测不到环检测。
+        /// </summary>
+        public string 引用卡名 { get; }
+
+        public 效果节点(效果类型 类型, int 点数, 卡牌蓝本 临时卡 = null, string 引用卡名 = null)
         {
             this.类型 = 类型;
             this.点数 = 点数;
             this.临时卡 = 临时卡;
+            this.引用卡名 = 引用卡名;
+        }
+
+        /// <summary>把名字引用换成真卡。已经内嵌、或没有引用名时原样返回。</summary>
+        public 效果节点 解析(Func<string, 卡牌蓝本> 解析器)
+        {
+            if (临时卡 != null || string.IsNullOrEmpty(引用卡名) || 解析器 == null) return this;
+            return new 效果节点(类型, 点数, 解析器(引用卡名));
         }
 
         public override string ToString()
-            => 临时卡 == null ? $"{类型}×{点数}" : $"{类型}×{点数}（{临时卡.名称}）";
+            => 临时卡 != null ? $"{类型}×{点数}（{临时卡.名称}）"
+             : !string.IsNullOrEmpty(引用卡名) ? $"{类型}×{点数}（引用 {引用卡名}）"
+             : $"{类型}×{点数}";
     }
 
     /// <summary>
@@ -92,6 +108,26 @@ namespace 海市.核心
             var 字段副本 = new List<字段标记>();
             if (字段 != null) 字段副本.AddRange(字段);
             this.字段 = 字段副本.AsReadOnly();
+        }
+
+        /// <summary>
+        /// 把图里所有"按名字引用"的临时卡换成真蓝本，返回一张可用于算钱的卡。
+        /// 没有引用时原样返回自己，不复制——复制会让指纹和引用比较都变味。
+        /// </summary>
+        public 卡牌蓝本 解析引用(Func<string, 卡牌蓝本> 解析器)
+        {
+            if (解析器 == null) return this;
+
+            bool 有引用 = false;
+            for (int i = 0; i < 效果.Count; i++)
+                if (效果[i].临时卡 == null && !string.IsNullOrEmpty(效果[i].引用卡名)) { 有引用 = true; break; }
+
+            if (!有引用) return this;
+
+            var 新效果 = new List<效果节点>(效果.Count);
+            for (int i = 0; i < 效果.Count; i++) 新效果.Add(效果[i].解析(解析器));
+
+            return new 卡牌蓝本(名称, 稀有度, 耗能, 新效果, 负荷点数, 资源消耗点数, 词条, 字段, 资源);
         }
     }
 }
