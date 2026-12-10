@@ -20,6 +20,15 @@ namespace 海市.核心
         private 卡牌蓝本[] 卡组;
         private int 已抽;
 
+        /// <summary>
+        /// 被"置于堆顶"的牌（【回笼】）。后放的先抽，也就是栈。
+        ///
+        /// 为什么不直接插进卡组数组：数组长度和 已抽 指针是一套账，
+        /// 中间插一张就要把后面全部挪一格，抽牌顺序和重洗都会跟着乱。
+        /// 顶牌独立一层，抽卡时先看它，语义最接近"堆顶"这两个字。
+        /// </summary>
+        private readonly List<卡牌蓝本> 顶牌 = new List<卡牌蓝本>();
+
         public 牌库(确定性随机 随机, int 张数)
         {
             if (张数 < 1) 张数 = 1;
@@ -96,10 +105,28 @@ namespace 海市.核心
         /// </summary>
         public 卡牌蓝本 抽卡()
         {
+            if (顶牌.Count > 0)
+            {
+                卡牌蓝本 顶 = 顶牌[顶牌.Count - 1];
+                顶牌.RemoveAt(顶牌.Count - 1);
+                return 顶;
+            }
+
             if (卡组 == null) return null;
             if (已抽 >= 卡组.Length) return null;
             return 卡组[已抽++];
         }
+
+        /// <summary>
+        /// 置于抽牌堆顶（【回笼】）。不耗随机源，所以它不影响同一颗种子下其余牌的抽取顺序。
+        /// 重洗不清理顶牌：顶牌本来就不在弃牌堆里，洗的是已经打出去的牌。
+        /// </summary>
+        public void 置于堆顶(卡牌蓝本 卡)
+        {
+            if (卡 != null) 顶牌.Add(卡);
+        }
+
+        public int 顶牌数 => 顶牌.Count;
 
         /// <summary>当前是否有真卡可抽。状态机靠它决定走"抽到牌N"还是"抽卡入手"。</summary>
         public bool 有真卡 => 卡组 != null;
