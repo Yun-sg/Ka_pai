@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using 海市.核心;
 
@@ -10,7 +11,13 @@ public class 测试入口 : MonoBehaviour
 {
     private void Start()
     {
-        foreach (var 一行 in 自测回合状态机.运行())
+        打印(自测回合状态机.运行());
+        打印(自测编译.运行());
+    }
+
+    private static void 打印(IReadOnlyList<string> 行集)
+    {
+        foreach (var 一行 in 行集)
         {
             if (一行.StartsWith("失败"))
                 Debug.LogError(一行);
