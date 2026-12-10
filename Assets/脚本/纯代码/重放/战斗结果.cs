@@ -53,19 +53,8 @@ namespace 海市.核心
             return true;
         }
 
-        public static ulong 算指纹(byte[] 数据)
-        {
-            unchecked
-            {
-                ulong 哈希 = 14695981039346656037UL; // FNV 偏移基数
-                for (int i = 0; i < 数据.Length; i++)
-                {
-                    哈希 ^= 数据[i];
-                    哈希 *= 1099511628211UL;         // FNV 质数
-                }
-                return 哈希;
-            }
-        }
+        /// <summary>FNV-1a 64 位指纹，实现在 哈希 里，与规则指纹共用同一套算法。</summary>
+        public static ulong 算指纹(byte[] 数据) => 哈希.Fnv1a64(数据);
 
         public override string ToString() => $"第{轮次}轮 {阶段} 指纹={指纹:X16} 事件{事件.Count}条";
     }

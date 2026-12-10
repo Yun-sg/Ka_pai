@@ -60,18 +60,38 @@ namespace 海市.核心
 
         public IReadOnlyList<效果节点> 效果 { get; }
 
+        /// <summary>挂载的词条实例。词条只改底层规则点，不承载效果——效果必须在 效果 里单独付费。</summary>
+        public IReadOnlyList<词条实例> 词条 { get; }
+
+        /// <summary>构筑身份标签。零行为：增删它，构点与效果节点不变。</summary>
+        public IReadOnlyList<字段标记> 字段 { get; }
+
+        /// <summary>消耗或产出的卡组资源类型。与 资源消耗点数 配合：有消耗就必须指明是哪种资源。</summary>
+        public 卡组资源 资源 { get; }
+
         public 卡牌蓝本(string 名称, 稀有度 稀有度, int 耗能, IEnumerable<效果节点> 效果,
-                        int 负荷点数 = 0, int 资源消耗点数 = 0)
+                        int 负荷点数 = 0, int 资源消耗点数 = 0,
+                        IEnumerable<词条实例> 词条 = null, IEnumerable<字段标记> 字段 = null,
+                        卡组资源 资源 = 卡组资源.无)
         {
             this.名称 = 名称;
             this.稀有度 = 稀有度;
             this.耗能 = 耗能;
             this.负荷点数 = 负荷点数;
             this.资源消耗点数 = 资源消耗点数;
+            this.资源 = 资源;
 
-            var 副本 = new List<效果节点>();
-            if (效果 != null) 副本.AddRange(效果);
-            this.效果 = 副本.AsReadOnly();
+            var 效果副本 = new List<效果节点>();
+            if (效果 != null) 效果副本.AddRange(效果);
+            this.效果 = 效果副本.AsReadOnly();
+
+            var 词条副本 = new List<词条实例>();
+            if (词条 != null) 词条副本.AddRange(词条);
+            this.词条 = 词条副本.AsReadOnly();
+
+            var 字段副本 = new List<字段标记>();
+            if (字段 != null) 字段副本.AddRange(字段);
+            this.字段 = 字段副本.AsReadOnly();
         }
     }
 }
