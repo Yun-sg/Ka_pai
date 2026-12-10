@@ -7,34 +7,22 @@ namespace 海市.核心
     ///
     /// 为什么不直接塞进手牌：手牌上限 10 是"防止无限囤积"的护栏，
     /// 临时卡一旦进去就能靠反复生成把 10 格填满——一条卡把对面的手牌上限打通了。
-    /// 单独一个区，上限才管得住。
+    /// 单独一个区，上限才管得住；所以这里的张数不设上限，
+    /// 一手牌 10 张 + 场上 N 张临时卡，是玩家这一轮真正能动用的全部。
+    ///
+    /// 不设上限也不会失控：一张卡能生成几张，在编译期就被 64 子事件与环检测钉死了。
     /// </summary>
     public sealed class 临时卡区 : 卡牌区
     {
-        /// <summary>
-        /// 上限 4 是占位默认值：策划案没写临时卡区能堆几张。
-        /// 定这个数只为"生成效果不会无限膨胀"，不设上限就等于允许一张卡把牌堆搬到场上。
-        /// 已记进档案待裁。
-        /// </summary>
-        public const int 上限 = 4;
-
         private readonly List<卡牌实例> 牌 = new List<卡牌实例>();
 
         public int 数量 => 牌.Count;
-
-        public bool 已满 => 牌.Count >= 上限;
 
         public IReadOnlyList<卡牌实例> 全部 => 牌.AsReadOnly();
 
         public 卡牌实例 取(int 下标) => 下标 >= 0 && 下标 < 牌.Count ? 牌[下标] : default;
 
-        /// <summary>满了返回 false，调用方把这张临时卡直接丢掉——临时卡本来就不会回牌堆。</summary>
-        public bool 加入(卡牌实例 卡)
-        {
-            if (已满) return false;
-            牌.Add(卡);
-            return true;
-        }
+        public void 加入(卡牌实例 卡) => 牌.Add(卡);
 
         public 卡牌实例 移除(int 下标)
         {
