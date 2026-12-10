@@ -1,0 +1,21 @@
+# 统一换行，避免跨设备产生无意义 diff
+* text=auto
+
+# Unity 文本资产按文本处理，便于查看 diff
+*.unity text
+*.prefab text
+*.asset text
+*.mat text
+*.controller text
+*.anim text
+*.meta text
+
+# 二进制资产
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.psd binary
+*.fbx binary
+*.wav binary
+*.mp3 binary
+*.ttf binary
