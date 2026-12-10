@@ -16,12 +16,14 @@ namespace 海市.核心
     public sealed class 牌库
     {
         private readonly int[] 牌序;
-        private readonly 卡牌蓝本[] 卡组;
+        private readonly 确定性随机 随机源;
+        private 卡牌蓝本[] 卡组;
         private int 已抽;
 
         public 牌库(确定性随机 随机, int 张数)
         {
             if (张数 < 1) 张数 = 1;
+            随机源 = 随机;
 
             牌序 = new int[张数];
             for (int i = 0; i < 张数; i++) 牌序[i] = i + 1;
@@ -39,21 +41,45 @@ namespace 海市.核心
 
         public 牌库(确定性随机 随机, IReadOnlyList<卡牌蓝本> 卡组)
         {
+            随机源 = 随机;
+
             int 张数 = 卡组 == null || 卡组.Count == 0 ? 1 : 卡组.Count;
             this.卡组 = new 卡牌蓝本[张数];
             for (int i = 0; i < 张数; i++) this.卡组[i] = 卡组 == null || 卡组.Count == 0 ? null : 卡组[i];
 
-            for (int i = 张数 - 1; i > 0; i--)
+            洗(this.卡组);
+        }
+
+        /// <summary>Fisher-Yates。构造函数与重洗共用同一段，保证两处不会写出两种洗法。</summary>
+        private void 洗(卡牌蓝本[] 堆)
+        {
+            for (int i = 堆.Length - 1; i > 0; i--)
             {
-                int 换到 = 随机.取范围(i + 1);
-                卡牌蓝本 暂存 = this.卡组[i];
-                this.卡组[i] = this.卡组[换到];
-                this.卡组[换到] = 暂存;
+                int 换到 = 随机源.取范围(i + 1);
+                卡牌蓝本 暂存 = 堆[i];
+                堆[i] = 堆[换到];
+                堆[换到] = 暂存;
             }
+        }
+
+        /// <summary>
+        /// 把弃牌堆洗回牌堆。用**同一个随机源**继续消耗，所以重洗也完全可复现。
+        /// 不重洗的话，牌打完了就再也抽不到，手牌会单调耗尽，测不出任何中后期行为。
+        /// </summary>
+        public void 重洗(IReadOnlyList<卡牌蓝本> 弃牌)
+        {
+            if (卡组 == null || 弃牌 == null || 弃牌.Count == 0) return;
+
+            卡组 = new 卡牌蓝本[弃牌.Count];
+            for (int i = 0; i < 弃牌.Count; i++) 卡组[i] = 弃牌[i];
+
+            洗(卡组);
+            已抽 = 0;
         }
 
         public int 总张数 => 牌序 != null ? 牌序.Length : 卡组.Length;
 
+        /// <summary>剩余可抽。卡组模式下抽空即为 0，等重洗。</summary>
         public int 剩余 => 总张数 - 已抽;
 
         /// <summary>编号模式专用：抽一张，返回牌号。抽空了从头复用，牌序本身不变。</summary>
@@ -64,11 +90,14 @@ namespace 海市.核心
             return 牌序[已抽++];
         }
 
-        /// <summary>卡组模式专用：抽一张真卡。抽空了从头复用。</summary>
+        /// <summary>
+        /// 卡组模式专用：抽一张真卡。牌堆空了返回 null，由调用方决定要不要把弃牌堆洗回来。
+        /// 这里不自己循环复用——"抽空"和"重洗"是两件事，混在一起会掩盖牌库真的空了。
+        /// </summary>
         public 卡牌蓝本 抽卡()
         {
             if (卡组 == null) return null;
-            if (已抽 >= 卡组.Length) 已抽 = 0;
+            if (已抽 >= 卡组.Length) return null;
             return 卡组[已抽++];
         }
 
