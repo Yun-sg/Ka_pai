@@ -41,26 +41,32 @@ namespace 海市.核心
         /// </summary>
         public 字段检索 检索 { get; }
 
-        public 效果节点(效果类型 类型, int 点数, 卡牌蓝本 临时卡 = null, string 引用卡名 = null, 字段检索 检索 = default)
+        /// <summary>仅"前置条件"节点使用：出牌前必须成立的那一条，不成立就打不出去。</summary>
+        public 前置条件 条件 { get; }
+
+        public 效果节点(效果类型 类型, int 点数, 卡牌蓝本 临时卡 = null, string 引用卡名 = null,
+                        字段检索 检索 = default, 前置条件 条件 = default)
         {
             this.类型 = 类型;
             this.点数 = 点数;
             this.临时卡 = 临时卡;
             this.引用卡名 = 引用卡名;
             this.检索 = 检索;
+            this.条件 = 条件;
         }
 
         /// <summary>把名字引用换成真卡。已经内嵌、或没有引用名时原样返回。</summary>
         public 效果节点 解析(Func<string, 卡牌蓝本> 解析器)
         {
             if (临时卡 != null || string.IsNullOrEmpty(引用卡名) || 解析器 == null) return this;
-            return new 效果节点(类型, 点数, 解析器(引用卡名), 引用卡名, 检索);
+            return new 效果节点(类型, 点数, 解析器(引用卡名), 引用卡名, 检索, 条件);
         }
 
         public override string ToString()
             => 临时卡 != null ? $"{类型}×{点数}（{临时卡.名称}）"
              : !string.IsNullOrEmpty(引用卡名) ? $"{类型}×{点数}（引用 {引用卡名}）"
              : 检索.有效 ? $"{检索}（构点按字段触发计价）"
+             : 类型 == 效果类型.前置条件 && 条件.有效 ? $"前置条件 {条件}"
              : $"{类型}×{点数}";
     }
 
