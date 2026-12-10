@@ -1,8 +1,9 @@
 ﻿<Solution>
+  <Project Path="Assembly-CSharp.csproj" />
   <Project Path="Unity.TextMeshPro.csproj" />
   <Project Path="Unity.TextMeshPro.Editor.csproj" />
   <Project Path="Unity.VisualStudio.Editor.csproj" />
   <Project Path="NewAssembly.csproj" />
-  <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="HaiShi.Editor.csproj" />
   <Project Path="Unity.VSCode.Editor.csproj" />
 </Solution>
