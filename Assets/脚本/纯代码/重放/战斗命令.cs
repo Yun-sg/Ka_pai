@@ -1,11 +1,14 @@
 namespace 海市.核心
 {
-    /// <summary>玩家能下达的三种指令。第 4 周只有这三种，出牌要等第 9 周编译器和卡组上线。</summary>
+    /// <summary>玩家能下达的指令。第 12 周加入「行动推进 N 秒」，因为能量按时间恢复。</summary>
     public enum 命令类型
     {
         提交确认,
         取消确认,
         结束战斗,
+
+        /// <summary>行动阶段推进若干秒。秒数是输入的一部分，不是从系统时钟读来的。</summary>
+        推进时间,
     }
 
     /// <summary>
@@ -21,13 +24,20 @@ namespace 海市.核心
         public 玩家位 玩家 { get; }
         public int 玩家看到的版本 { get; }
 
-        public 战斗命令(命令类型 类型, 玩家位 玩家, int 玩家看到的版本 = 0)
+        /// <summary>仅「推进时间」使用。秒数必须进日志，否则重放时无从得知推进了多久。</summary>
+        public int 秒数 { get; }
+
+        public 战斗命令(命令类型 类型, 玩家位 玩家, int 玩家看到的版本 = 0, int 秒数 = 0)
         {
             this.类型 = 类型;
             this.玩家 = 玩家;
             this.玩家看到的版本 = 玩家看到的版本;
+            this.秒数 = 秒数;
         }
 
-        public override string ToString() => $"{类型} {玩家} 版本{玩家看到的版本}";
+        public override string ToString()
+            => 类型 == 命令类型.推进时间
+                ? $"{类型} {玩家} {秒数}秒"
+                : $"{类型} {玩家} 版本{玩家看到的版本}";
     }
 }
