@@ -35,24 +35,32 @@ namespace 海市.核心
         /// </summary>
         public string 引用卡名 { get; }
 
-        public 效果节点(效果类型 类型, int 点数, 卡牌蓝本 临时卡 = null, string 引用卡名 = null)
+        /// <summary>
+        /// 仅"字段触发"节点使用：按字段数牌，给同卡其它效果加值。
+        /// 字段本身零行为，是这里在查它，不是它在触发。
+        /// </summary>
+        public 字段检索 检索 { get; }
+
+        public 效果节点(效果类型 类型, int 点数, 卡牌蓝本 临时卡 = null, string 引用卡名 = null, 字段检索 检索 = default)
         {
             this.类型 = 类型;
             this.点数 = 点数;
             this.临时卡 = 临时卡;
             this.引用卡名 = 引用卡名;
+            this.检索 = 检索;
         }
 
         /// <summary>把名字引用换成真卡。已经内嵌、或没有引用名时原样返回。</summary>
         public 效果节点 解析(Func<string, 卡牌蓝本> 解析器)
         {
             if (临时卡 != null || string.IsNullOrEmpty(引用卡名) || 解析器 == null) return this;
-            return new 效果节点(类型, 点数, 解析器(引用卡名));
+            return new 效果节点(类型, 点数, 解析器(引用卡名), 引用卡名, 检索);
         }
 
         public override string ToString()
             => 临时卡 != null ? $"{类型}×{点数}（{临时卡.名称}）"
              : !string.IsNullOrEmpty(引用卡名) ? $"{类型}×{点数}（引用 {引用卡名}）"
+             : 检索.有效 ? $"{检索}（构点按字段触发计价）"
              : $"{类型}×{点数}";
     }
 
