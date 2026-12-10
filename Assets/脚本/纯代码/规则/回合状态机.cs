@@ -114,6 +114,10 @@ namespace 海市.核心
         public int 甲消耗数 => 甲消耗.Count;
         public int 乙消耗数 => 乙消耗.Count;
 
+        /// <summary>牌堆剩余张数。灰盒和将来的 HUD 要显示它，所以对外只读地露出来。</summary>
+        public int 甲牌堆剩余 => 甲牌堆.剩余;
+        public int 乙牌堆剩余 => 乙牌堆.剩余;
+
         /// <summary>
         /// 【回笼】每轮最多触发几次。7.3 的原话是"每轮一次"，参数由模板带。
         ///
